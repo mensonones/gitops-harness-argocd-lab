@@ -22,7 +22,7 @@ pipeline:
               echo "Validating Kubernetes manifests..."
               for file in k8s/*.yaml argocd/*.yaml; do
                 echo "Checking $file"
-                python3 -c "import yaml; yaml.safe_load(open('$file'))"
+                list(yaml.safe_load_all(open('$file')))
               done
               echo "All YAML files are syntactically valid."
   tags:
