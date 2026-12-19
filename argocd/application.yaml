@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: pods-lab
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/mensonones/gitops-harness-argocd-lab.git
+  destinations:
+    - namespace: pods-lab-argo
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pods-lab-argo
+  namespace: argocd
+spec:
+  project: pods-lab
+  source:
+    repoURL: https://github.com/mensonones/gitops-harness-argocd-lab.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pods-lab-argo
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: false
+      prune: false
