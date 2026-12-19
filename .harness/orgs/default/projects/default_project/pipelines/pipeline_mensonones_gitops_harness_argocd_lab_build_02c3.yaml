@@ -19,11 +19,15 @@ pipeline:
             shell: bash
             script: |-
               set -e
+
               echo "Validating Kubernetes manifests..."
+
               for file in k8s/*.yaml argocd/*.yaml; do
                 echo "Checking $file"
-                list(yaml.safe_load_all(open('$file')))
+
+                python3 -c "import yaml; list(yaml.safe_load_all(open('$file')))"
               done
+
               echo "All YAML files are syntactically valid."
   tags:
     onboarding: "true"
