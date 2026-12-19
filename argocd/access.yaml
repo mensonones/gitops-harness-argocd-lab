@@ -1,0 +1,60 @@
+# Namespace-scoped access for the independent Argo CD v3.5.6 lab.
+# Apply only after creating namespaces argocd and pods-lab-argo
+# and installing Argo CD namespace-install.yaml. Do not apply the
+# full install.yaml on a cluster already managed by another Argo distribution.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pods-lab-argocd
+  namespace: pods-lab-argo
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["services", "pods", "events"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pods-lab-argocd-controller
+  namespace: pods-lab-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pods-lab-argocd
+subjects:
+  - kind: ServiceAccount
+    name: argocd-application-controller
+    namespace: argocd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pods-lab-argocd-server
+  namespace: pods-lab-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pods-lab-argocd
+subjects:
+  - kind: ServiceAccount
+    name: argocd-server
+    namespace: argocd
+---
+# Credential-free registration: in-cluster service account authentication.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lab-in-cluster
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+type: Opaque
+stringData:
+  name: lab-in-cluster
+  server: https://kubernetes.default.svc
+  namespaces: pods-lab-argo
+  clusterResources: "false"
+  config: '{}'
