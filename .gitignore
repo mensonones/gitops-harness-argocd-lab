@@ -1,0 +1,19 @@
+target/
+.idea/
+*.iml
+*.log
+.terraform/
+*.tfstate*
+*.tfplan
+.env
+
+# Local cluster bootstrap config (contains admin IP, not committed)
+aws/eksctl-cluster.yaml
+aws/eksctl-dry-run.yaml
+
+# Keep generated credentials outside the checkout regardless of ignore rules.
+gitops-agent*.yaml
+gitops-agent*.yml
+delegate*.yaml
+delegate*.yml
+evidence/

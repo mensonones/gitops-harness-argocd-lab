@@ -1,0 +1,43 @@
+# TEMPLATE: PROJECT_ID, ORG_ID, GIT_CONNECTOR_ID, REPO_NAME.
+# Cloud + public Docker Hub: Run image can use default public access.
+# For a private registry or other runtime, configure connectorRef as required.
+# Codebase build is runtime input: choose branch main for first run; PR type for PR trigger.
+pipeline:
+  name: Harness Course CI
+  identifier: harness_course_ci
+  projectIdentifier: PROJECT_ID
+  orgIdentifier: ORG_ID
+  properties:
+    ci:
+      codebase:
+        connectorRef: GIT_CONNECTOR_ID
+        repoName: REPO_NAME
+        build: <+input>
+  stages:
+    - stage:
+        name: Build and Test
+        identifier: build_and_test
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Maven verify
+                  identifier: maven_verify
+                  spec:
+                    shell: Sh
+                    image: maven:3.9.16-eclipse-temurin-21
+                    command: mvn -B verify
+                    reports:
+                      type: JUnit
+                      spec:
+                        paths:
+                          - target/surefire-reports/*.xml

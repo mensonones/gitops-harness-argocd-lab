@@ -1,0 +1,30 @@
+# TEMPLATE: replace URL_DO_REPO; Argo CD must already be installed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: harness-course-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: URL_DO_REPO
+    targetRevision: main
+    path: gitops/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: harness-dev
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: harness-course-stage
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: URL_DO_REPO
+    targetRevision: main
+    path: gitops/overlays/stage
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: harness-stage

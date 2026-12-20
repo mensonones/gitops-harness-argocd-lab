@@ -1,0 +1,37 @@
+# TEMPLATE: rename/copy to aws/eksctl-cluster.yaml (gitignored).
+# Change all REPLACE placeholders before running anything.
+# Only for a disposable personal lab. This provisions chargeable resources.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: harness-course-eks
+  region: us-east-1
+  version: "REPLACE_STANDARD_VERSION"
+  tags:
+    Project: harness-course
+    Purpose: disposable-training
+vpc:
+  clusterEndpoints:
+    privateAccess: true
+    publicAccess: true
+  publicAccessCIDRs:
+    - REPLACE_WITH_YOUR_PUBLIC_IPV4/32
+  nat:
+    gateway: Disable
+managedNodeGroups:
+  - name: lab-workers
+    instanceType: t3.large
+    amiFamily: AmazonLinux2023
+    desiredCapacity: 1
+    minSize: 1
+    maxSize: 1
+    volumeSize: 30
+    volumeType: gp3
+    privateNetworking: false
+    ssh:
+      allow: false
+    disableIMDSv1: true
+    disablePodIMDS: true
+    tags:
+      Project: harness-course
+      Purpose: disposable-training
