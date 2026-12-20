@@ -6,4 +6,4 @@ resources:
   - namespace.yaml
 replicas:
   - name: harness-api
-    count: 3
+    count: 1
